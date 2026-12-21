@@ -6,7 +6,7 @@ inside an Ephemeral Rollup. Gasless picks and settlements on the rollup,
 score committed back to Solana.
 
 - **Live demo:** https://abogobo-ai.github.io/tickarena/
-- **Program (devnet):** `3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M (deploy pending devnet faucet)`
+- **Program (devnet):** `3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M`
 - **Explorer proof:** see [Proof](#proof-devnet) below
 
 ## Why Ephemeral Rollups
@@ -66,7 +66,11 @@ PROGRAM_ID=<deployed id> node scripts/proof.mjs
 
 ## Proof (devnet)
 
-Deploy + initialize + delegate transactions pending devnet SOL faucet (airdrop rate-limited 21 Dec; faucet.solana.com needs GitHub sign-in). Program builds clean: `cargo build-sbf` OK, 151 KB .so, program id above. Run `solana program deploy target/deploy/tickarena.so` then `PROGRAM_ID=3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M node scripts/proof.mjs` once the deploy wallet `CRwSbVAtRyxcj83mgwoJHcnPTbEnq3QxcN19LxizBA68` holds ~2.5 devnet SOL.
+All finalized on devnet 21 Dec 2026:
+
+- Deploy: [`5fFADoGn…7Yg1R`](https://explorer.solana.com/tx/5fFADoGn2LRkop35vz2Re1QR2p3s8BbP18NvuX261VfzM1wtyX1LT62ACx3yxgcg4XMFmyAdptvzQas3Bh37Yg1R?cluster=devnet)
+- Initialize arena PDA `3x3WfxNb…QdsY`: [`29TTNs2e…PuAW`](https://explorer.solana.com/tx/29TTNs2exs9VRuK9rKyMLboVWxDdnML1gfLbpztNhbtCkCBvUj9vDn8tLzKa2vd6eHbETTwAzuVWYMVmeQV7PuAW?cluster=devnet)
+- Delegate to MagicBlock ER: [`26nZUQ64…AoJ3`](https://explorer.solana.com/tx/26nZUQ6492PuFBdGUeaPMAzfESeWgsvUUxxzCE42HdxNoXuS4ZsuC3tRPBiwYeatZBnYJ18M43mscVwNE88CAoJ3?cluster=devnet) — arena owner is now the delegation program `DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh`.
 
 ## Stack
 

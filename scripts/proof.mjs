@@ -12,6 +12,19 @@ import fs from "node:fs";
 const PROGRAM_ID = new PublicKey(process.env.PROGRAM_ID);
 const conn = new Connection("https://api.devnet.solana.com", "confirmed");
 
+// Poll confirmation over HTTP (WebSocket may be unavailable behind proxies).
+async function sendAndPoll(tx, signers) {
+  const sig = await conn.sendTransaction(tx, signers, { preflightCommitment: "confirmed" });
+  for (let i = 0; i < 90; i++) {
+    const { value } = await conn.getSignatureStatuses([sig], { searchTransactionHistory: true });
+    const st = value[0];
+    if (st?.err) throw new Error("tx failed " + sig + " " + JSON.stringify(st.err));
+    if (st && (st.confirmationStatus === "confirmed" || st.confirmationStatus === "finalized")) return sig;
+    await new Promise(r => setTimeout(r, 2000));
+  }
+  throw new Error("tx not confirmed in 180s: " + sig);
+}
+
 const walletPath = new URL("./devnet-wallet.json", import.meta.url);
 let payer;
 if (fs.existsSync(walletPath)) {
@@ -46,7 +59,7 @@ if (!existing) {
     ],
     data: Buffer.from([0]),
   });
-  const sig = await sendAndConfirmTransaction(conn, new Transaction().add(ix), [payer]);
+  const sig = await sendAndPoll(new Transaction().add(ix), [payer]);
   console.log("initialize tx", sig);
 } else {
   console.log("arena already exists, owner", existing.owner.toBase58());
@@ -69,7 +82,7 @@ if (info.owner.equals(PROGRAM_ID)) {
     ],
     data: Buffer.from([1]),
   });
-  const sig = await sendAndConfirmTransaction(conn, new Transaction().add(ix), [payer]);
+  const sig = await sendAndPoll(new Transaction().add(ix), [payer]);
   console.log("delegate tx", sig);
 } else {
   console.log("arena already delegated, owner", info.owner.toBase58());

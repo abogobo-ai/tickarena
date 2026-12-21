@@ -17,7 +17,12 @@ Submit: https://build.magicblock.app/?event=18&stage=blitz (login Telegram)
 - Website/demo: https://abogobo-ai.github.io/tickarena/
 - GitHub repo: https://github.com/abogobo-ai/tickarena
 - Pitch/demo video: https://github.com/abogobo-ai/tickarena/blob/master/tickarena-demo.mp4
-- Explorer proof of MagicBlock integration: Deploy + initialize + delegate transactions pending devnet SOL faucet (airdrop rate-limited 21 Dec; faucet.solana.com needs GitHub sign-in). Program builds clean: `cargo build-sbf` OK, 151 KB .so, program id above. Run `solana program deploy target/deploy/tickarena.so` then `PROGRAM_ID=3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M node scripts/proof.mjs` once the deploy wallet `CRwSbVAtRyxcj83mgwoJHcnPTbEnq3QxcN19LxizBA68` holds ~2.5 devnet SOL.
+- Explorer proof of MagicBlock integration (devnet, all finalized 21 Dec 2026):
+  - Program: `3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M` — https://explorer.solana.com/address/3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M?cluster=devnet
+  - Deploy tx: `5fFADoGn2LRkop35vz2Re1QR2p3s8BbP18NvuX261VfzM1wtyX1LT62ACx3yxgcg4XMFmyAdptvzQas3Bh37Yg1R` — https://explorer.solana.com/tx/5fFADoGn2LRkop35vz2Re1QR2p3s8BbP18NvuX261VfzM1wtyX1LT62ACx3yxgcg4XMFmyAdptvzQas3Bh37Yg1R?cluster=devnet
+  - Initialize arena PDA `3x3WfxNBUz3q1hFaDkJip3Qq9ahLXrFk1XtrKjUFQdsY` tx: `29TTNs2exs9VRuK9rKyMLboVWxDdnML1gfLbpztNhbtCkCBvUj9vDn8tLzKa2vd6eHbETTwAzuVWYMVmeQV7PuAW` — https://explorer.solana.com/tx/29TTNs2exs9VRuK9rKyMLboVWxDdnML1gfLbpztNhbtCkCBvUj9vDn8tLzKa2vd6eHbETTwAzuVWYMVmeQV7PuAW?cluster=devnet
+  - Delegate to MagicBlock ER tx: `26nZUQ6492PuFBdGUeaPMAzfESeWgsvUUxxzCE42HdxNoXuS4ZsuC3tRPBiwYeatZBnYJ18M43mscVwNE88CAoJ3` — https://explorer.solana.com/tx/26nZUQ6492PuFBdGUeaPMAzfESeWgsvUUxxzCE42HdxNoXuS4ZsuC3tRPBiwYeatZBnYJ18M43mscVwNE88CAoJ3?cluster=devnet
+  - Arena owner after delegate: `DELeGGvXpWV2fqJUhqcF5ZSYMS4JTLjteaAMARRSaeSh` (MagicBlock delegation program) — https://explorer.solana.com/address/3x3WfxNBUz3q1hFaDkJip3Qq9ahLXrFk1XtrKjUFQdsY?cluster=devnet
 - X account field: leave blank if optional. **If X is required at submit,
   STOP — do not submit** (account suspended; gate fails).
 
