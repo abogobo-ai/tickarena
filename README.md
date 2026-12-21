@@ -6,7 +6,7 @@ inside an Ephemeral Rollup. Gasless picks and settlements on the rollup,
 score committed back to Solana.
 
 - **Live demo:** https://abogobo-ai.github.io/tickarena/
-- **Program (devnet):** `PROGRAM_ID_PLACEHOLDER`
+- **Program (devnet):** `3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M (deploy pending devnet faucet)`
 - **Explorer proof:** see [Proof](#proof-devnet) below
 
 ## Why Ephemeral Rollups
@@ -66,7 +66,7 @@ PROGRAM_ID=<deployed id> node scripts/proof.mjs
 
 ## Proof (devnet)
 
-PROOF_PLACEHOLDER
+Deploy + initialize + delegate transactions pending devnet SOL faucet (airdrop rate-limited 21 Dec; faucet.solana.com needs GitHub sign-in). Program builds clean: `cargo build-sbf` OK, 151 KB .so, program id above. Run `solana program deploy target/deploy/tickarena.so` then `PROGRAM_ID=3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M node scripts/proof.mjs` once the deploy wallet `CRwSbVAtRyxcj83mgwoJHcnPTbEnq3QxcN19LxizBA68` holds ~2.5 devnet SOL.
 
 ## Stack
 

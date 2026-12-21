@@ -16,8 +16,8 @@ Submit: https://build.magicblock.app/?event=18&stage=blitz (login Telegram)
   on the rollup reading the oracle feed; score commits back on undelegate.
 - Website/demo: https://abogobo-ai.github.io/tickarena/
 - GitHub repo: https://github.com/abogobo-ai/tickarena
-- Pitch/demo video: VIDEO_PLACEHOLDER
-- Explorer proof of MagicBlock integration: PROOF_PLACEHOLDER
+- Pitch/demo video: https://github.com/abogobo-ai/tickarena/blob/master/tickarena-demo.mp4
+- Explorer proof of MagicBlock integration: Deploy + initialize + delegate transactions pending devnet SOL faucet (airdrop rate-limited 21 Dec; faucet.solana.com needs GitHub sign-in). Program builds clean: `cargo build-sbf` OK, 151 KB .so, program id above. Run `solana program deploy target/deploy/tickarena.so` then `PROGRAM_ID=3ZJEQtorPAsuQfJ6Y3ZqkZHe7bi1V7v8WWnq4eDJip8M node scripts/proof.mjs` once the deploy wallet `CRwSbVAtRyxcj83mgwoJHcnPTbEnq3QxcN19LxizBA68` holds ~2.5 devnet SOL.
 - X account field: leave blank if optional. **If X is required at submit,
   STOP — do not submit** (account suspended; gate fails).
 
