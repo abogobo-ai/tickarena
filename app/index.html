@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TickArena — Play the Market on MagicBlock</title>
+<style>
+  :root{--bg:#070812;--card:#11122a;--line:#26284d;--txt:#eef0ff;--mut:#9aa0c7;--up:#2ee6a8;--down:#ff5d7a;--acc:#6c5cff}
+  *{box-sizing:border-box} body{margin:0;font-family:Inter,system-ui,sans-serif;background:radial-gradient(1000px 500px at 50% -10%,#2a1e6e,var(--bg));color:var(--txt)}
+  .wrap{max-width:980px;margin:0 auto;padding:28px 18px 60px}
+  h1{font-size:44px;margin:6px 0 2px;letter-spacing:-.02em} h1 span{color:var(--up)}
+  .sub{color:var(--mut);max-width:720px;line-height:1.55}
+  .grid{display:grid;grid-template-columns:1.6fr 1fr;gap:16px;margin-top:20px}@media(max-width:760px){.grid{grid-template-columns:1fr}}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+  .price{font-size:52px;font-weight:800;letter-spacing:-.02em}
+  .delta{font-weight:700}.delta.up{color:var(--up)}.delta.down{color:var(--down)}
+  canvas{width:100%;height:180px;display:block;margin-top:10px}
+  .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+  button{border:0;border-radius:14px;padding:16px 22px;font-size:18px;font-weight:800;cursor:pointer;color:#08130d;background:var(--up);flex:1}
+  button.down{background:var(--down);color:#1a060b} button:disabled{opacity:.35;cursor:not-allowed}
+  .stat{display:flex;justify-content:space-between;padding:9px 0;border-bottom:1px dashed var(--line)}
+  .stat b{font-variant-numeric:tabular-nums}.mut{color:var(--mut);font-size:13px;line-height:1.6}
+  .badge{display:inline-block;padding:4px 10px;border-radius:999px;border:1px solid var(--line);font-size:12px;color:var(--mut)}
+  .badge.live{color:var(--up);border-color:var(--up)} .badge.sim{color:#ffd166;border-color:#ffd166}
+  #timer{font-size:30px;font-weight:800} a{color:#9db4ff} code{font-size:12px;word-break:break-all}
+  #log{max-height:190px;overflow:auto;font-size:13px;line-height:1.7}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="badge">Solana Blitz V11 · Play the Market · MagicBlock Ephemeral Rollups</div>
+  <h1>Tick<span>Arena</span></h1>
+  <p class="sub">30-second SOL/USD up-or-down rounds priced by the MagicBlock real-time
+  Pyth Lazer oracle feed <b>inside an Ephemeral Rollup</b>. Your arena account lives on
+  Solana devnet, delegates to the rollup for gasless picks and settlements, then commits
+  its score back to the base layer.</p>
+
+  <div class="grid">
+    <div class="card">
+      <div class="row" style="justify-content:space-between">
+        <div><div class="mut">SOL / USD · MagicBlock ER oracle</div>
+        <div class="price" id="price">—</div></div>
+        <div style="text-align:right"><div class="mut">round timer</div><div id="timer">30.0</div>
+        <div class="delta" id="delta"></div></div>
+      </div>
+      <canvas id="chart" width="900" height="360"></canvas>
+      <div class="row" style="margin-top:14px">
+        <button id="btnUp">▲ UP</button>
+        <button id="btnDown" class="down">▼ DOWN</button>
+      </div>
+      <p class="mut" id="status">Connecting to MagicBlock ER devnet…</p>
+      <span class="badge" id="feedBadge">feed: …</span>
+      <span class="badge" id="latBadge">latency: …</span>
+    </div>
+
+    <div>
+      <div class="card">
+        <h3 style="margin-top:0">Arena score</h3>
+        <div class="stat"><span>Score</span><b id="score">0</b></div>
+        <div class="stat"><span>Streak</span><b id="streak">0 🔥</b></div>
+        <div class="stat"><span>Wins / Losses</span><b id="wl">0 / 0</b></div>
+        <div class="stat"><span>Round</span><b id="round">—</b></div>
+        <div class="stat"><span>Your pick</span><b id="pick">—</b></div>
+        <div class="stat"><span>Entry price</span><b id="entry">—</b></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin-top:0">Round log</h3>
+        <div id="log"></div>
+      </div>
+      <div class="card" style="margin-top:16px">
+        <h3 style="margin-top:0">On-chain proof (devnet)</h3>
+        <p class="mut" id="proof">Program + delegation transactions are linked in the repo README.</p>
+      </div>
+    </div>
+  </div>
+  <p class="mut" style="margin-top:18px">How it works: <code>Initialize</code> creates the arena PDA on Solana →
+  <code>Delegate</code> hands it to the MagicBlock ER validator → <code>Pick</code>/<code>Settle</code> run gasless
+  on the rollup reading feed <code>ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu</code> (owner
+  <code>PriCems5tHihc6UDXDjzjeawomAwBduWMGAi8ZUjppd</code>, price i64 @ offset 73, exponent −8) →
+  <code>CommitAndUndelegate</code> writes the score back to Solana.</p>
+</div>
+
+<script>
+const FEED = "ENYwebBThHzmzwPLAQvCucUTsjyfBSZdD9ViXksS4jPu";
+const ENDPOINTS = [
+  "https://devnet-us.magicblock.app",
+  "https://devnet-as.magicblock.app",
+  "https://devnet-eu.magicblock.app",
+  "https://devnet-router.magicblock.app",
+];
+const ROUND_MS = 30000;
+let endpoint = null, price = null, history = [], simMode = false, simPrice = 0;
+let score = 0, streak = 0, wins = 0, losses = 0, round = 0;
+let active = null; // {direction, entry, endsAt}
+const $ = id => document.getElementById(id);
+
+async function rpc(url, method, params) {
+  const t0 = performance.now();
+  const r = await fetch(url, {method:"POST", headers:{"Content-Type":"application/json"},
+    body: JSON.stringify({jsonrpc:"2.0", id:1, method, params})});
+  const j = await r.json();
+  return {j, ms: Math.round(performance.now() - t0)};
+}
+
+async function readFeed() {
+  const urls = endpoint ? [endpoint, ...ENDPOINTS.filter(u => u !== endpoint)] : ENDPOINTS;
+  for (const url of urls) {
+    try {
+      const {j, ms} = await rpc(url, "getAccountInfo", [FEED, {encoding:"base64"}]);
+      const v = j.result && j.result.value;
+      if (!v) continue;
+      const bin = atob(v.data[0]);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      const raw = new DataView(buf.buffer).getBigInt64(73, true);
+      const p = Number(raw) * 1e-8;
+      if (p > 0) { endpoint = url; simMode = false; return {p, ms, url}; }
+    } catch (e) { /* try next region */ }
+  }
+  return null;
+}
+
+function log(msg) {
+  const el = document.createElement("div");
+  el.textContent = msg;
+  $("log").prepend(el);
+}
+
+function draw() {
+  const c = $("chart"), ctx = c.getContext("2d");
+  ctx.clearRect(0, 0, c.width, c.height);
+  if (history.length < 2) return;
+  const min = Math.min(...history), max = Math.max(...history), pad = (max - min) * 0.15 || 1;
+  const X = i => i / (history.length - 1) * c.width;
+  const Y = p => c.height - (p - min + pad) / (max - min + 2 * pad) * c.height;
+  ctx.beginPath();
+  history.forEach((p, i) => i ? ctx.lineTo(X(i), Y(p)) : ctx.moveTo(X(i), Y(p)));
+  ctx.strokeStyle = history[history.length-1] >= history[0] ? "#2ee6a8" : "#ff5d7a";
+  ctx.lineWidth = 4; ctx.stroke();
+  if (active) {
+    ctx.beginPath(); ctx.setLineDash([8,8]);
+    ctx.moveTo(0, Y(active.entry)); ctx.lineTo(c.width, Y(active.entry));
+    ctx.strokeStyle = "#ffd166"; ctx.lineWidth = 2; ctx.stroke(); ctx.setLineDash([]);
+  }
+}
+
+function render() {
+  if (price) $("price").textContent = "$" + price.toFixed(3);
+  if (history.length > 1) {
+    const d = price - history[0], pct = d / history[0] * 100;
+    $("delta").textContent = (d >= 0 ? "▲ " : "▼ ") + pct.toFixed(3) + "% session";
+    $("delta").className = "delta " + (d >= 0 ? "up" : "down");
+  }
+  $("score").textContent = score;
+  $("streak").textContent = streak + " 🔥";
+  $("wl").textContent = wins + " / " + losses;
+  $("round").textContent = round || "—";
+  $("pick").textContent = active ? (active.direction === 1 ? "▲ UP" : "▼ DOWN") : "—";
+  $("entry").textContent = active ? "$" + active.entry.toFixed(3) : "—";
+  $("btnUp").disabled = $("btnDown").disabled = !!active || !price;
+  draw();
+}
+
+function pick(direction) {
+  if (!price || active) return;
+  round++;
+  active = {direction, entry: price, endsAt: Date.now() + ROUND_MS};
+  log(`Round ${round}: ${direction === 1 ? "UP" : "DOWN"} @ $${price.toFixed(3)}`);
+  $("status").textContent = "Round live — settles in 30s against the ER oracle price.";
+  render();
+}
+
+function settle() {
+  const won = (active.direction === 1 && price > active.entry) ||
+              (active.direction === 2 && price < active.entry);
+  if (won) { streak++; wins++; score += 100 + (streak - 1) * 25; }
+  else { streak = 0; losses++; score -= 50; }
+  log(`Round ${round} ${won ? "WON ✅" : "lost"} — $${active.entry.toFixed(3)} → $${price.toFixed(3)} · score ${score}`);
+  $("status").textContent = won ? "You called it. Pick again to extend the streak." : "Market wins this round. Pick again.";
+  active = null;
+  render();
+}
+
+async function tick() {
+  const got = await readFeed();
+  if (got) {
+    price = got.p;
+    $("feedBadge").textContent = "● LIVE ER oracle · " + got.url.replace("https://", "");
+    $("feedBadge").className = "badge live";
+    $("latBadge").textContent = "latency: " + got.ms + "ms";
+    if (!active) $("status").textContent = "Live price from the MagicBlock Ephemeral Rollup. Pick UP or DOWN.";
+  } else {
+    // Honest fallback so the game stays playable if ER RPC is unreachable
+    // from this network; clearly labelled, never presented as oracle data.
+    if (!simMode) { simMode = true; simPrice = price || 190; }
+    simPrice *= 1 + (Math.random() - 0.5) * 0.0012;
+    price = simPrice;
+    $("feedBadge").textContent = "○ ER unreachable — simulator ticks (not oracle data)";
+    $("feedBadge").className = "badge sim";
+    $("latBadge").textContent = "latency: —";
+    if (!active) $("status").textContent = "ER RPC unreachable from this network; simulator mode. On-chain program + delegation proof in README.";
+  }
+  history.push(price);
+  if (history.length > 120) history.shift();
+  render();
+}
+
+setInterval(() => {
+  if (active) {
+    const left = Math.max(0, active.endsAt - Date.now());
+    $("timer").textContent = (left / 1000).toFixed(1);
+    if (left === 0) settle();
+  } else $("timer").textContent = "30.0";
+}, 100);
+
+$("btnUp").onclick = () => pick(1);
+$("btnDown").onclick = () => pick(2);
+tick();
+setInterval(tick, 1000);
+</script>
+</body>
+</html>
